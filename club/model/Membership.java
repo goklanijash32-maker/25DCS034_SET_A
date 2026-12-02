@@ -1,0 +1,57 @@
+package club.model;
+
+import java.util.*;
+
+public abstract class Membership {
+    private static int counter = 0;
+
+    private final String id;
+    private final String name;
+    private final int months;
+
+    public Membership(String name, int months) {
+        if (months < 1 || months > 24) {
+            throw new InvalidDurationException(
+                "Invalid duration: " + months + " (allowed 1 to 24)"
+            );
+        }
+
+        counter++;
+        this.id = String.format("FC%03d", counter);
+        this.name = name;
+        this.months = months;
+    }
+
+    public Membership(String name) {
+        this(name, 1);
+    }
+
+    public abstract String type();
+
+    protected abstract double monthlyFee();
+
+    public double totalFee() {
+        return monthlyFee() * months;
+    }
+
+    public String receipt() {
+        return id + " " + name + " " + type() + " " + months
+            + " month(s) Rs. " + String.format(Locale.US, "%.2f", totalFee());
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    protected int getMonths() {
+        return months;
+    }
+
+    public static int getCreated() {
+        return counter;
+    }
+}
